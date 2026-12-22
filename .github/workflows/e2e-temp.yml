@@ -1,0 +1,61 @@
+name: e2e-temp
+on:
+  push:
+    branches: [claude/project-thread-96lyd6]
+permissions:
+  contents: read
+jobs:
+  menu:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel, macos-26, macos-27]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - run: sw_vers; ./scripts/install.sh
+      - name: Compare Finder menus
+        run: |
+          mkdir -p ~/e2e/src; echo hi > ~/e2e/src/one.txt
+          cat > /tmp/menu.applescript <<'S'
+          on run argv
+            tell application "Finder"
+              activate
+              reveal (POSIX file ((POSIX path of (path to home folder)) & "e2e/src/one.txt") as alias)
+              delay 1
+              set current view of front Finder window to list view
+              delay 2
+            end tell
+            tell application "System Events" to tell process "Finder"
+              set f to value of attribute "AXFocusedUIElement"
+              set r to item 1 of (value of attribute "AXSelectedRows" of f)
+              set t to UI element 1 of r
+              try
+                ignoring application responses
+                  perform action "AXShowMenu" of t
+                end ignoring
+              end try
+              delay 3
+              set out to ""
+              repeat with e in (entire contents of f)
+                try
+                  if role of e is "AXMenuItem" then set out to out & (name of e) & linefeed
+                end try
+              end repeat
+              return out
+            end tell
+          end run
+          S
+          shot() { screencapture -x /tmp/$1.png; sips -Z 1000 -s format jpeg -s formatOptions 45 /tmp/$1.png --out /tmp/$1.jpg >/dev/null; echo "SHOT-$1 $(base64 -i /tmp/$1.jpg | tr -d '\n')"; }
+          echo "== prefs before"; defaults read pbs NSServicesStatus || true
+          echo "== MENU before"; osascript /tmp/menu.applescript || true; shot before
+          osascript -e 'tell application "System Events" to key code 53' || true; sleep 1
+          osascript -e 'tell application "System Events" to key code 53' || true
+          defaults write pbs NSServicesStatus -dict-add 'com.simondiff.movr - Move to… - moveTo' '<dict><key>presentation_modes</key><dict><key>ContextMenu</key><true/><key>ServicesMenu</key><true/></dict></dict>'
+          /System/Library/CoreServices/pbs -update; sleep 2
+          echo "== prefs after"; defaults read pbs NSServicesStatus
+          echo "== MENU after"; osascript /tmp/menu.applescript || true; shot after
+          osascript -e 'tell application "System Events" to key code 53' || true
+          killall Finder; sleep 5
+          echo "== MENU after relaunch"; osascript /tmp/menu.applescript || true; shot relaunch
