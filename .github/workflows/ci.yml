@@ -1,0 +1,16 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: ./scripts/install.sh
+      - name: Check that macOS lists the service
+        run: /System/Library/CoreServices/pbs -dump_pboard | grep -A 30 com.simondiff.movr
