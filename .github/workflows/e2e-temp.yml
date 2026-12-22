@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [xcode-27, macos-26-intel, macos-15-intel]
+        os: [xcode-27, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
@@ -53,6 +53,7 @@ jobs:
           d = plistlib.load(open('Resources/Info.plist', 'rb')); base = d['NSServices'][0]
           sets = {
             'one': [('A sym', 'folder'), ('B named', 'NSFolder'), ('C \U00100215 pua', None), ('D \U0001F4C1 emoji', None)],
+            'three': [('\U0001F5C0 Folder', None), ('\U0001F4C1\uFE0E Text folder', None), ('\U0001F5C2\uFE0E Dividers', None), ('\u21AA\uFE0E Hook', None)],
             'two': [('E action', 'NSActionTemplate'), ('F file', 'moveTemplate'), ('G plain', None)],
           }
           d['NSServices'] = []
@@ -64,11 +65,11 @@ jobs:
           P
           L=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
           esc() { osascript -e 'tell application "System Events" to key code 53' -e 'delay 1' -e 'tell application "System Events" to key code 53' || true; }
-          for v in one two; do
+          for v in one three two; do
             python3 /tmp/variant.py $v
             mkdir -p /Applications/Movr.app/Contents/Resources
             cp /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericFolderIcon.icns /Applications/Movr.app/Contents/Resources/moveTemplate.icns || true
-            codesign --force --sign - /Applications/Movr.app; $L -f /Applications/Movr.app; /System/Library/CoreServices/pbs -update; killall Finder; sleep 5
+            codesign --force --sign - /Applications/Movr.app; $L -f /Applications/Movr.app; /System/Library/CoreServices/pbs -update; killall Finder; sleep 4; open -a Finder; sleep 4
             echo "== $v"; bash /tmp/show.sh || true; esc; bash /tmp/show.sh || true; shot $v-menu
             osascript -e 'tell application "System Events" to keystroke "quick"' -e 'delay 1' -e 'tell application "System Events" to key code 124' || true
             sleep 2; shot $v-quick; esc; esc
