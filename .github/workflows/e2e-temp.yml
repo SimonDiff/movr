@@ -18,44 +18,30 @@ jobs:
       - name: Compare Finder menus
         run: |
           mkdir -p ~/e2e/src; echo hi > ~/e2e/src/one.txt
-          cat > /tmp/menu.applescript <<'S'
-          on run argv
-            tell application "Finder"
-              activate
-              reveal (POSIX file ((POSIX path of (path to home folder)) & "e2e/src/one.txt") as alias)
-              delay 1
-              set current view of front Finder window to list view
-              delay 2
-            end tell
-            tell application "System Events" to tell process "Finder"
-              set f to value of attribute "AXFocusedUIElement"
-              set r to item 1 of (value of attribute "AXSelectedRows" of f)
-              set t to UI element 1 of r
-              try
-                ignoring application responses
-                  perform action "AXShowMenu" of t
-                end ignoring
-              end try
-              delay 3
-              set out to ""
-              repeat with e in (entire contents of f)
-                try
-                  if role of e is "AXMenuItem" then set out to out & (name of e) & linefeed
-                end try
-              end repeat
-              return out
-            end tell
-          end run
+          cat > /tmp/rc.swift <<'S'
+          import CoreGraphics
+          import Foundation
+          let p = CGPoint(x: Double(CommandLine.arguments[1])!, y: Double(CommandLine.arguments[2])!)
+          for t in [CGEventType.mouseMoved, .rightMouseDown, .rightMouseUp] {
+            CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: .right)!.post(tap: .cghidEventTap)
+            usleep(200000)
+          }
           S
-          shot() { screencapture -x /tmp/$1.png; sips -Z 1000 -s format jpeg -s formatOptions 45 /tmp/$1.png --out /tmp/$1.jpg >/dev/null; echo "SHOT-$1 $(base64 -i /tmp/$1.jpg | tr -d '\n')"; }
+          swiftc /tmp/rc.swift -o /tmp/rc
+          cat > /tmp/show.sh <<'S'
+          osascript -e 'tell application "Finder" to activate' -e 'tell application "Finder" to reveal (POSIX file "'$HOME'/e2e/src/one.txt" as alias)' -e 'delay 1' -e 'tell application "Finder" to set current view of front Finder window to list view' -e 'tell application "Finder" to set bounds of front Finder window to {200, 60, 900, 400}' -e 'delay 1'
+          xy=$(osascript -e 'tell application "System Events" to tell process "Finder"' -e 'set f to value of attribute "AXFocusedUIElement"' -e 'set r to item 1 of (get value of attribute "AXSelectedRows" of f)' -e 'set p to value of attribute "AXPosition" of r' -e 'return ((item 1 of p) as text) & " " & ((item 2 of p) as text)' -e 'end tell')
+          echo "row at $xy"; set -- $xy; /tmp/rc $(( ${1:-350} + 60 )) $(( ${2:-130} + 8 )); sleep 3
+          S
+          shot() { screencapture -x /tmp/$1.png; sips -Z 1300 -s format jpeg -s formatOptions 50 /tmp/$1.png --out /tmp/$1.jpg >/dev/null; echo "SHOT-$1 $(base64 -i /tmp/$1.jpg | tr -d '\n')"; }
           echo "== prefs before"; defaults read pbs NSServicesStatus || true
-          echo "== MENU before"; osascript /tmp/menu.applescript || true; shot before
+          echo "== MENU before"; bash /tmp/show.sh || true; shot before
           osascript -e 'tell application "System Events" to key code 53' || true; sleep 1
           osascript -e 'tell application "System Events" to key code 53' || true
           defaults write pbs NSServicesStatus -dict-add 'com.simondiff.movr - Move to… - moveTo' '<dict><key>presentation_modes</key><dict><key>ContextMenu</key><true/><key>ServicesMenu</key><true/></dict></dict>'
           /System/Library/CoreServices/pbs -update; sleep 2
           echo "== prefs after"; defaults read pbs NSServicesStatus
-          echo "== MENU after"; osascript /tmp/menu.applescript || true; shot after
+          echo "== MENU after"; bash /tmp/show.sh || true; shot after
           osascript -e 'tell application "System Events" to key code 53' || true
           killall Finder; sleep 5
-          echo "== MENU after relaunch"; osascript /tmp/menu.applescript || true; shot relaunch
+          echo "== MENU after relaunch"; bash /tmp/show.sh || true; shot relaunch
