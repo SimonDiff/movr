@@ -1,14 +1,20 @@
 #!/bin/bash
-# Builds Movr, installs it in ~/Applications and adds "Move to…" to Finder.
+# Builds Movr, installs it in /Applications and adds "Move to…" to Finder.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-app="$HOME/Applications/Movr.app"
+app="/Applications/Movr.app"
+old_app="$HOME/Applications/Movr.app"  # where earlier versions were installed
+lsregister="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
 swift build -c release --product Movr
 binary="$(swift build -c release --show-bin-path)/Movr"
 
 pkill -x Movr || true
+if [ -d "$old_app" ]; then
+    "$lsregister" -u "$old_app" || true
+    rm -rf "$old_app"
+fi
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS"
 cp "$binary" "$app/Contents/MacOS/Movr"
@@ -16,7 +22,7 @@ cp Resources/Info.plist "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
 
 # Tell macOS about the app, then refresh the list of services.
-/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
+"$lsregister" -f "$app"
 
 # Switch the item on explicitly for the right-click menu, in case macOS leaves it off.
 # A choice already made in System Settings is kept.

@@ -13,7 +13,7 @@ cd movr
 ./scripts/install.sh
 ```
 
-This builds the app and puts it in `~/Applications`. To remove it, run `./scripts/uninstall.sh`.
+This builds the app and puts it in the Applications folder. To remove it, run `./scripts/uninstall.sh`.
 
 The first time you move something from a protected place such as Desktop or Documents, macOS asks whether Movr may access it.
 
