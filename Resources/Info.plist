@@ -31,10 +31,11 @@
     <key>NSServices</key>
     <array>
         <dict>
+            <!-- macOS has no documented icon for services, so the arrow is part of the title. -->
             <key>NSMenuItem</key>
             <dict>
                 <key>default</key>
-                <string>Move to…</string>
+                <string>↪︎ Move to…</string>
             </dict>
             <key>NSMessage</key>
             <string>moveTo</string>

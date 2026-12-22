@@ -26,8 +26,9 @@ codesign --force --sign - "$app"
 
 # Switch the item on explicitly for the right-click menu, in case macOS leaves it off.
 # A choice already made in System Settings is kept.
-if ! defaults read pbs NSServicesStatus 2>/dev/null | grep '"com.simondiff.movr - ' >/dev/null; then
-    defaults write pbs NSServicesStatus -dict-add 'com.simondiff.movr - Move to… - moveTo' \
+service="com.simondiff.movr - $(plutil -extract NSServices.0.NSMenuItem.default raw Resources/Info.plist) - moveTo"
+if ! defaults export pbs - | grep -F "<key>$service</key>" >/dev/null; then
+    defaults write pbs NSServicesStatus -dict-add "$service" \
         '<dict><key>presentation_modes</key><dict><key>ContextMenu</key><true/><key>ServicesMenu</key><true/></dict></dict>'
 fi
 /System/Library/CoreServices/pbs -update
