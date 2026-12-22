@@ -9,12 +9,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26-intel, macos-26, macos-27]
+        os: [xcode-27, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
-      - run: sw_vers; ./scripts/install.sh
+      - run: sw_vers; ./scripts/install.sh; defaults delete pbs NSServicesStatus; /System/Library/CoreServices/pbs -update; killall Finder; sleep 3
       - name: Compare Finder menus
         run: |
           mkdir -p ~/e2e/src; echo hi > ~/e2e/src/one.txt
@@ -51,10 +51,11 @@ jobs:
           echo "== MENU before"; bash /tmp/show.sh || true; shot before
           osascript -e 'tell application "System Events" to key code 53' || true; sleep 1
           osascript -e 'tell application "System Events" to key code 53' || true
-          defaults write pbs NSServicesStatus -dict-add 'com.simondiff.movr - Move to… - moveTo' '<dict><key>presentation_modes</key><dict><key>ContextMenu</key><true/><key>ServicesMenu</key><true/></dict></dict>'
-          /System/Library/CoreServices/pbs -update; sleep 2
+          ./scripts/install.sh; sleep 2
           echo "== prefs after"; defaults read pbs NSServicesStatus
           echo "== MENU after"; bash /tmp/show.sh || true; shot after
           osascript -e 'tell application "System Events" to key code 53' || true
           killall Finder; sleep 5
           echo "== MENU after relaunch"; bash /tmp/show.sh || true; shot relaunch
+          osascript -e 'tell application "System Events" to key code 126' -e 'delay 1' -e 'tell application "System Events" to key code 36' || true
+          sleep 5; shot picker
