@@ -18,8 +18,8 @@ codesign --force --sign - "$app"
 # Tell macOS about the app, then refresh the list of services.
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
 
-# Recent macOS versions leave a new service switched off in the right-click menu.
-# Switch it on, unless it already has a setting from System Settings.
+# Switch the item on explicitly for the right-click menu, in case macOS leaves it off.
+# A choice already made in System Settings is kept.
 if ! defaults read pbs NSServicesStatus 2>/dev/null | grep '"com.simondiff.movr - ' >/dev/null; then
     defaults write pbs NSServicesStatus -dict-add 'com.simondiff.movr - Move to… - moveTo' \
         '<dict><key>presentation_modes</key><dict><key>ContextMenu</key><true/><key>ServicesMenu</key><true/></dict></dict>'

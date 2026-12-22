@@ -19,7 +19,7 @@ The first time you move something from a protected place such as Desktop or Docu
 
 ## Where the menu item appears
 
-macOS decides this. With only a few services enabled, **Move to…** is in the main right-click menu. With more, it moves into the **Services** submenu at the bottom. To bring it back, turn off services you don't use in System Settings > Keyboard > Keyboard Shortcuts > Services.
+macOS decides this, and apps can't change it. With only a few services enabled, **Move to…** is at the bottom of the main right-click menu, below Quick Actions. With more, it moves into a **Services** submenu there. To bring it back, turn off services you don't use in System Settings > Keyboard > Keyboard Shortcuts > Services.
 
 If it doesn't appear at all, check that it is ticked in that same list, under Files and Folders, then relaunch Finder.
 
