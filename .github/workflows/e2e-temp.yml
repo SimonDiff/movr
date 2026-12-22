@@ -1,0 +1,75 @@
+name: e2e-temp
+on:
+  push:
+    branches: [claude/project-thread-96lyd6]
+permissions:
+  contents: read
+jobs:
+  menu:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [xcode-27]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - run: sw_vers; ./scripts/install.sh
+      - name: Compare Finder menus
+        run: |
+          mkdir -p ~/e2e/src; echo hi > ~/e2e/src/one.txt
+          cat > /tmp/rc.swift <<'S'
+          import CoreGraphics
+          import Foundation
+          let p = CGPoint(x: Double(CommandLine.arguments[1])!, y: Double(CommandLine.arguments[2])!)
+          for t in [CGEventType.mouseMoved, .rightMouseDown, .rightMouseUp] {
+            CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: .right)!.post(tap: .cghidEventTap)
+            usleep(200000)
+          }
+          S
+          swiftc /tmp/rc.swift -o /tmp/rc
+          cat > /tmp/show.sh <<'S'
+          osascript -e 'tell application "Finder" to activate' -e 'tell application "Finder" to reveal (POSIX file "'$HOME'/e2e/src/one.txt" as alias)' -e 'delay 1' -e 'tell application "Finder" to set current view of front Finder window to list view' -e 'tell application "Finder" to set bounds of front Finder window to {200, 60, 900, 400}' -e 'delay 1'
+          xy=$(osascript <<'A'
+          tell application "System Events" to tell process "Finder"
+            set all to entire contents of window 1
+            repeat with e in all
+              try
+                if (value of e as text) is "one.txt" then
+                  set {x, y} to position of e
+                  return (x as text) & " " & (y as text)
+                end if
+              end try
+            end repeat
+          end tell
+          A
+          )
+          echo "row at $xy"; set -- $xy; /tmp/rc $(( ${1:-430} + 10 )) $(( ${2:-149} + 8 )); sleep 3
+          S
+          shot() { screencapture -x /tmp/$1.png; sips -Z 1300 -s format jpeg -s formatOptions 50 /tmp/$1.png --out /tmp/$1.jpg >/dev/null; echo "SHOT-$1 $(base64 -i /tmp/$1.jpg | tr -d '\n')"; }
+          cat > /tmp/variant.py <<'P'
+          import plistlib, sys, copy
+          p = '/Applications/Movr.app/Contents/Info.plist'
+          d = plistlib.load(open('Resources/Info.plist', 'rb')); base = d['NSServices'][0]
+          sets = {
+            'one': [('A sym', 'folder'), ('B named', 'NSFolder'), ('C \U00100215 pua', None), ('D \U0001F4C1 emoji', None)],
+            'two': [('E action', 'NSActionTemplate'), ('F file', 'moveTemplate'), ('G plain', None)],
+          }
+          d['NSServices'] = []
+          for title, icon in sets[sys.argv[1]]:
+            e = copy.deepcopy(base); e['NSMenuItem'] = {'default': title}
+            if icon: e['NSIconName'] = icon
+            d['NSServices'].append(e)
+          plistlib.dump(d, open(p, 'wb'))
+          P
+          L=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+          esc() { osascript -e 'tell application "System Events" to key code 53' -e 'delay 1' -e 'tell application "System Events" to key code 53' || true; }
+          for v in one two; do
+            python3 /tmp/variant.py $v
+            mkdir -p /Applications/Movr.app/Contents/Resources
+            cp /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericFolderIcon.icns /Applications/Movr.app/Contents/Resources/moveTemplate.icns || true
+            codesign --force --sign - /Applications/Movr.app; $L -f /Applications/Movr.app; /System/Library/CoreServices/pbs -update; killall Finder; sleep 5
+            echo "== $v"; bash /tmp/show.sh || true; esc; bash /tmp/show.sh || true; shot $v-menu
+            osascript -e 'tell application "System Events" to keystroke "quick"' -e 'delay 1' -e 'tell application "System Events" to key code 124' || true
+            sleep 2; shot $v-quick; esc; esc
+          done
