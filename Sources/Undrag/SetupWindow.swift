@@ -62,11 +62,11 @@ private struct SetupView: View {
             Way(
                 symbol: "keyboard",
                 title: "Keyboard shortcut",
-                text: "Press ⌃⌘M in Finder. To change it, open Services > Files and Folders "
+                text: "Press ⌃⌘M in Finder. To change it, open Files and Folders under Services "
                     + "and double-click the shortcut next to “Move to…”.",
                 button: "Keyboard Settings…"
             ) {
-                openSettings("com.apple.Keyboard-Settings.extension?Shortcuts")
+                openSettings("com.apple.Keyboard-Settings.extension?Services")
             }
 
             Way(
