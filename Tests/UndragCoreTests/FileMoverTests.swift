@@ -1,5 +1,5 @@
 import XCTest
-@testable import MovrCore
+@testable import UndragCore
 
 final class FileMoverTests: XCTestCase {
     private var root: URL!

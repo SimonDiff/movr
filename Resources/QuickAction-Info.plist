@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>app.undrag.quickaction</string>
+    <key>CFBundleName</key>
+    <string>Move to…</string>
+    <key>CFBundleDisplayName</key>
+    <string>Move to…</string>
+    <key>CFBundleExecutable</key>
+    <string>UndragQuickAction</string>
+    <key>CFBundlePackageType</key>
+    <string>XPC!</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.2.0</string>
+    <key>CFBundleVersion</key>
+    <string>2</string>
+    <key>CFBundleSupportedPlatforms</key>
+    <array>
+        <string>MacOSX</string>
+    </array>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>CFBundleIcons</key>
+    <dict>
+        <key>CFBundlePrimaryIcon</key>
+        <dict>
+            <key>ISGraphicIconConfiguration</key>
+            <dict>
+                <key>ISEnclosureColor</key>
+                <string>blue</string>
+                <key>ISRenderingMode</key>
+                <string>automatic</string>
+                <key>ISSymbolColor</key>
+                <string>white</string>
+                <key>ISSymbolName</key>
+                <string>folder</string>
+            </dict>
+        </dict>
+    </dict>
+    <key>NSExtension</key>
+    <dict>
+        <key>NSExtensionPointIdentifier</key>
+        <string>com.apple.services</string>
+        <key>NSExtensionPrincipalClass</key>
+        <string>ActionHandler</string>
+        <key>NSExtensionAttributes</key>
+        <dict>
+            <key>NSExtensionActivationRule</key>
+            <string>SUBQUERY(extensionItems, $item, $item.attachments.@count &gt; 0).@count &gt; 0</string>
+            <key>NSExtensionServiceAllowsFinderPreviewItem</key>
+            <true/>
+            <key>NSExtensionServiceFinderPreviewIconName</key>
+            <string>QuickActionIcon</string>
+            <key>NSExtensionServiceFinderPreviewLabel</key>
+            <string>Move to…</string>
+            <key>NSExtensionServiceRoleType</key>
+            <string>NSExtensionServiceRoleTypeViewer</string>
+        </dict>
+    </dict>
+</dict>
+</plist>

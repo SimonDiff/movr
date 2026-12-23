@@ -13,4 +13,6 @@ jobs:
       - run: swift test
       - run: ./scripts/install.sh
       - name: Check that macOS lists the service
-        run: /System/Library/CoreServices/pbs -dump_pboard | grep -A 30 com.simondiff.movr
+        run: /System/Library/CoreServices/pbs -dump_pboard | grep -A 30 app.undrag
+      - name: Check that macOS lists the Preview pane button
+        run: pluginkit -m -i app.undrag.quickaction | grep '^+'
