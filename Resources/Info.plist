@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.simondiff.movr</string>
+    <string>app.undrag</string>
     <key>CFBundleName</key>
-    <string>Movr</string>
+    <string>Undrag</string>
     <key>CFBundleExecutable</key>
-    <string>Movr</string>
+    <string>Undrag</string>
     <key>CFBundleIconFile</key>
-    <string>Movr</string>
+    <string>Undrag</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -21,17 +21,17 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Movr's toolbar button needs this to see which files you selected in Finder.</string>
+    <string>Undrag's toolbar button needs this to see which files you selected in Finder.</string>
     <key>NSDesktopFolderUsageDescription</key>
-    <string>Movr needs this to move the files you select on your Desktop.</string>
+    <string>Undrag needs this to move the files you select on your Desktop.</string>
     <key>NSDocumentsFolderUsageDescription</key>
-    <string>Movr needs this to move the files you select in Documents.</string>
+    <string>Undrag needs this to move the files you select in Documents.</string>
     <key>NSDownloadsFolderUsageDescription</key>
-    <string>Movr needs this to move the files you select in Downloads.</string>
+    <string>Undrag needs this to move the files you select in Downloads.</string>
     <key>NSRemovableVolumesUsageDescription</key>
-    <string>Movr needs this to move the files you select on external drives.</string>
+    <string>Undrag needs this to move the files you select on external drives.</string>
     <key>NSNetworkVolumesUsageDescription</key>
-    <string>Movr needs this to move the files you select on network drives.</string>
+    <string>Undrag needs this to move the files you select on network drives.</string>
     <key>NSServices</key>
     <array>
         <dict>
@@ -43,7 +43,7 @@
             <key>NSMessage</key>
             <string>moveTo</string>
             <key>NSPortName</key>
-            <string>Movr</string>
+            <string>Undrag</string>
             <key>NSSendFileTypes</key>
             <array>
                 <string>public.item</string>

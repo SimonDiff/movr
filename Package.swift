@@ -2,15 +2,15 @@
 import PackageDescription
 
 let package = Package(
-    name: "Movr",
+    name: "Undrag",
     platforms: [.macOS(.v13)],
     targets: [
-        .target(name: "MovrCore"),
-        .executableTarget(name: "Movr", dependencies: ["MovrCore"]),
+        .target(name: "UndragCore"),
+        .executableTarget(name: "Undrag", dependencies: ["UndragCore"]),
         // The button in Finder's Preview pane and Quick Actions menu.
         .executableTarget(
-            name: "MovrQuickAction",
-            dependencies: ["MovrCore"],
+            name: "UndragQuickAction",
+            dependencies: ["UndragCore"],
             swiftSettings: [.unsafeFlags(["-application-extension"])],
             // App extensions start in the system's own main function.
             linkerSettings: [.unsafeFlags([
@@ -19,7 +19,7 @@ let package = Package(
             ])]
         ),
         // The app that sits in Finder's toolbar.
-        .executableTarget(name: "MovrToolbarButton", dependencies: ["MovrCore"]),
-        .testTarget(name: "MovrCoreTests", dependencies: ["MovrCore"]),
+        .executableTarget(name: "UndragToolbarButton", dependencies: ["UndragCore"]),
+        .testTarget(name: "UndragCoreTests", dependencies: ["UndragCore"]),
     ]
 )

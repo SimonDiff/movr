@@ -1,5 +1,5 @@
 import AppKit
-import MovrCore
+import UndragCore
 
 /// Runs when "Move to…" is clicked in Finder's Preview pane or Quick Actions menu.
 /// The name must match NSExtensionPrincipalClass in Resources/QuickAction-Info.plist.
@@ -19,8 +19,8 @@ final class ActionHandler: NSObject, NSExtensionRequestHandling {
                 context.cancelRequest(withError: CocoaError(.fileNoSuchFile))
                 return
             }
-            Handoff.sendToMovr(files) { error in
-                // Finder replaces the selected files with whatever an action returns. Movr moves
+            Handoff.sendToUndrag(files) { error in
+                // Finder replaces the selected files with whatever an action returns. Undrag moves
                 // them itself, so end as "cancelled", which tells Finder to leave them alone.
                 context.cancelRequest(withError: error ?? CocoaError(.userCancelled))
             }

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Shown when Movr is opened. Explains where "Move to…" is and how to change it.
+/// Shown when Undrag is opened. Explains where "Move to…" is and how to change it.
 final class SetupWindow: NSObject, NSWindowDelegate {
     var onClose: () -> Void = {}
     private var window: NSWindow?
@@ -11,14 +11,14 @@ final class SetupWindow: NSObject, NSWindowDelegate {
     func show() {
         if window == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SetupView()))
-            window.title = "Movr"
+            window.title = "Undrag"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.delegate = self
             window.center()
             self.window = window
         }
-        // Movr normally has no Dock icon or menus. It needs both while this window is open.
+        // Undrag normally has no Dock icon or menus. It needs both while this window is open.
         NSApp.setActivationPolicy(.regular)
         NSApp.mainMenu = Self.menu()
         window?.makeKeyAndOrderFront(nil)
@@ -36,7 +36,7 @@ final class SetupWindow: NSObject, NSWindowDelegate {
         appMenu.addItem(
             withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         appMenu.addItem(
-            withTitle: "Quit Movr", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+            withTitle: "Quit Undrag", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let menu = NSMenu()
         let item = NSMenuItem()
         item.submenu = appMenu
@@ -73,7 +73,7 @@ private struct SetupView: View {
                 symbol: "sidebar.right",
                 title: "Preview pane",
                 text: "In Finder, choose View > Show Preview. The button is at the bottom of the pane. "
-                    + "To turn it on or off, click More… there, then Customize…."
+                    + "To turn it on or off, choose More… > Customize… there."
             )
 
             Way(

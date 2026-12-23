@@ -1,5 +1,5 @@
 import AppKit
-import MovrCore
+import UndragCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var pending: [[URL]] = []
@@ -10,12 +10,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.servicesProvider = self
         setup.onClose = { [weak self] in self?.quitWhenIdle() }
 
-        // False when macOS starts Movr for the service rather than because it was opened.
+        // False when macOS starts Undrag for the service rather than because it was opened.
         let isOpened = notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool
         if isOpened ?? true { opened() } else { quitWhenIdle() }
     }
 
-    /// Movr was opened again while it was already running.
+    /// Undrag was opened again while it was already running.
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
         opened()
         return false
@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         perform(#selector(handlePending), with: nil, afterDelay: 0)
     }
 
-    /// Movr doesn't stay in the background: macOS starts it again when it's needed.
+    /// Undrag doesn't stay in the background: macOS starts it again when it's needed.
     /// The short wait lets a request that is already on its way arrive first.
     private func quitWhenIdle() {
         let quit = #selector(quitIfIdle)

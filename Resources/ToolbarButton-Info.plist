@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.simondiff.movr.toolbarbutton</string>
+    <string>app.undrag.toolbarbutton</string>
     <key>CFBundleName</key>
     <string>Move to…</string>
     <key>CFBundleExecutable</key>
-    <string>MovrToolbarButton</string>
+    <string>UndragToolbarButton</string>
     <key>CFBundleIconFile</key>
-    <string>Movr</string>
+    <string>Undrag</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -21,6 +21,6 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Movr's toolbar button needs this to see which files you selected in Finder.</string>
+    <string>Undrag's toolbar button needs this to see which files you selected in Finder.</string>
 </dict>
 </plist>

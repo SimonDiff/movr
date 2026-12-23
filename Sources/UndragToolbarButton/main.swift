@@ -1,8 +1,8 @@
 import AppKit
-import MovrCore
+import UndragCore
 
 /// Sits in Finder's toolbar. Clicking it opens this app, which hands Finder's
-/// current selection to Movr and quits.
+/// current selection to Undrag and quits.
 final class ToolbarButton: NSObject, NSApplicationDelegate {
     private static let notAllowed = -1743  // errAEEventNotPermitted
 
@@ -23,7 +23,7 @@ final class ToolbarButton: NSObject, NSApplicationDelegate {
             if error[NSAppleScript.errorNumber] as? Int == Self.notAllowed {
                 explainPermission()
             } else {
-                show("Movr couldn't read Finder's selection.",
+                show("Undrag couldn't read Finder's selection.",
                      error[NSAppleScript.errorMessage] as? String ?? "")
             }
             return NSApp.terminate(nil)
@@ -37,9 +37,9 @@ final class ToolbarButton: NSObject, NSApplicationDelegate {
             show("Nothing is selected.", "Select files or folders in Finder, then click Move to… again.")
             return NSApp.terminate(nil)
         }
-        Handoff.sendToMovr(files) { error in
+        Handoff.sendToUndrag(files) { error in
             DispatchQueue.main.async {
-                if let error { self.show("Movr couldn't be opened.", error.localizedDescription) }
+                if let error { self.show("Undrag couldn't be opened.", error.localizedDescription) }
                 NSApp.terminate(nil)
             }
         }
@@ -48,8 +48,8 @@ final class ToolbarButton: NSObject, NSApplicationDelegate {
     private func explainPermission() {
         let settings = "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation"
         let response = show(
-            "Movr isn't allowed to see what's selected in Finder.",
-            "In System Settings > Privacy & Security > Automation, turn on Finder under Movr.",
+            "Undrag isn't allowed to see what's selected in Finder.",
+            "In System Settings > Privacy & Security > Automation, turn on Finder under Undrag.",
             buttons: ["Open System Settings", "Cancel"]
         )
         if response == .alertFirstButtonReturn, let url = URL(string: settings) {

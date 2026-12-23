@@ -1,15 +1,15 @@
 import AppKit
 
-/// Passes files from the parts of Movr that live inside its bundle to Movr itself,
+/// Passes files from the parts of Undrag that live inside its bundle to Undrag itself,
 /// so that asking for a folder and moving happen in one place.
 ///
-/// The files travel on a private pasteboard. Asking macOS to open the files with Movr
+/// The files travel on a private pasteboard. Asking macOS to open the files with Undrag
 /// fails from the Preview pane button, which has to run in a sandbox.
 public enum Handoff {
     private static let pasteboard = NSPasteboard(
-        name: NSPasteboard.Name("com.simondiff.movr.handoff"))
+        name: NSPasteboard.Name("app.undrag.handoff"))
 
-    public static func sendToMovr(_ files: [URL], completion: @escaping (Error?) -> Void) {
+    public static func sendToUndrag(_ files: [URL], completion: @escaping (Error?) -> Void) {
         pasteboard.clearContents()
         pasteboard.writeObjects(files as [NSURL])
         NSWorkspace.shared.openApplication(
@@ -21,7 +21,7 @@ public enum Handoff {
         }
     }
 
-    /// The files waiting for Movr, if it was opened to move some. Each request is returned once.
+    /// The files waiting for Undrag, if it was opened to move some. Each request is returned once.
     public static func receive() -> [URL] {
         let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
         let files = pasteboard.readObjects(forClasses: [NSURL.self], options: options) as? [URL]
@@ -29,7 +29,7 @@ public enum Handoff {
         return files ?? []
     }
 
-    /// The Movr.app that contains `bundle`, which sits in Contents/PlugIns or Contents/Helpers.
+    /// The Undrag.app that contains `bundle`, which sits in Contents/PlugIns or Contents/Helpers.
     private static func enclosingApp(of bundle: URL) -> URL {
         bundle
             .deletingLastPathComponent()

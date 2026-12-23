@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.simondiff.movr.quickaction</string>
+    <string>app.undrag.quickaction</string>
     <key>CFBundleName</key>
     <string>Move to…</string>
     <key>CFBundleDisplayName</key>
     <string>Move to…</string>
     <key>CFBundleExecutable</key>
-    <string>MovrQuickAction</string>
+    <string>UndragQuickAction</string>
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>CFBundleShortVersionString</key>
